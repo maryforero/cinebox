@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Elegir sillas')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4" th:with="f=${mapa.funcion}">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+
+    <!-- HU-09 / HU-12: mapa de sillas de la función; verde libre, gris ocupada, ámbar seleccionada -->
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h1 class="mb-0" th:text="${f.pelicula.titulo}">Película</h1>
+            <span class="text-muted">
+                <span th:text="${#temporals.format(f.fecha, 'EEEE d ''de'' MMMM')}">jueves</span> ·
+                <span th:text="${#temporals.format(f.horaInicio, 'h:mm a')}">3:00 p. m.</span> ·
+                <span th:text="${f.sala.nombre} + ' (' + ${f.sala.tipo.nombre} + ')'">Sala 1</span> ·
+                <span th:text="${f.formato}">2D</span> ·
+                <span class="badge text-bg-dark" th:text="${f.pelicula.clasificacion.nombre}">12+</span>
+            </span>
+        </div>
+        <span class="text-muted" th:text="${mapa.libres} + ' de ' + ${mapa.sala.capacidad} + ' sillas libres'"></span>
+    </div>
+
+    <form th:action="@{${accion}}" method="post" id="formSillas">
+        <input type="hidden" name="idFuncion" th:value="${f.id}">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-body mapa">
+                        <div class="pantalla">PANTALLA</div>
+                        <div class="mapa-fila" th:each="fila : ${mapa.sala.mapa}">
+                            <span class="mapa-letra" th:text="${fila.key}">A</span>
+                            <th:block th:each="s : ${fila.value}" th:with="ocupada=${mapa.ocupadas.contains(s.id)}">
+                                <input type="checkbox" class="btn-check" name="sillas" th:value="${s.id}"
+                                       th:id="'s' + ${s.id}" th:disabled="${ocupada}"
+                                       th:attr="data-precio=${mapa.precios.get(s.id)},data-etiqueta=${s.etiqueta}">
+                                <label th:for="'s' + ${s.id}" th:text="${s.numero}"
+                                       th:class="'silla ' + (${ocupada} ? 'silla-ocupada' : (${s.tipo == 'PREFERENCIAL'} ? 'silla-preferencial' : 'silla-general'))"
+                                       th:title="${s.etiqueta} + ' · ' + ${s.tipo} + (${ocupada} ? ' · ocupada' : ' · $' + ${#numbers.formatDecimal(mapa.precios.get(s.id), 0, 'POINT', 0, 'COMMA')})">1</label>
+                            </th:block>
+                            <span class="mapa-letra" th:text="${fila.key}">A</span>
+                        </div>
+                        <p class="leyenda text-center small mt-3 mb-0">
+                            <span class="silla silla-general"></span> General
+                            <span class="silla silla-preferencial ms-3"></span> Preferencial
+                            <span class="silla silla-ocupada ms-3"></span> Ocupada
+                            <span class="silla silla-elegida ms-3"></span> Tu elección
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm resumen-compra">
+                    <div class="card-body">
+                        <h2 class="h5">Tu selección</h2>
+                        <p class="mb-1"><span class="text-muted">Sillas:</span> <strong id="sillasElegidas">ninguna</strong></p>
+                        <p class="total mb-3">$ <span id="total">0</span></p>
+                        <p class="small text-muted" id="avisoMaximo">Máximo 8 sillas por compra.</p>
+
+                        <th:block th:unless="${taquilla}">
+                            <button type="submit" class="btn btn-danger w-100" id="btnConfirmar" disabled>
+                                <i class="bi bi-lock"></i> Reservar sillas
+                            </button>
+                            <p class="small text-muted mt-2 mb-0">Las sillas quedan bloqueadas 10 minutos mientras pagas.</p>
+                        </th:block>
+
+                        <!-- HU-12: pago en taquilla con cálculo del cambio -->
+                        <th:block th:if="${taquilla}">
+                            <label class="form-label" for="medio">Medio de pago</label>
+                            <select class="form-select mb-2" name="medio" id="medio">
+                                <option value="EFECTIVO">Efectivo</option>
+                                <option value="DATAFONO">Datáfono</option>
+                            </select>
+                            <div id="bloqueEfectivo">
+                                <label class="form-label" for="recibido">Valor recibido</label>
+                                <input type="number" class="form-control mb-2" name="recibido" id="recibido" min="0" step="1000">
+                                <p class="mb-3">Cambio: <strong>$ <span id="cambio">0</span></strong></p>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100" id="btnConfirmar" disabled>
+                                <i class="bi bi-cash-coin"></i> Registrar venta
+                            </button>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+<script th:src="@{/js/mapa-sillas.js}"></script>
+</body>
+</html>

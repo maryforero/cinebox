@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/base :: head('Mi panel')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+        <div>
+            <h1 class="h3 mb-0">Hola, <span th:text="${usuario.nombre}">Nombre</span></h1>
+            <span class="badge text-bg-danger mt-2" th:text="${usuario.rol.nombreVisible}">Rol</span>
+        </div>
+    </div>
+
+    <!-- HU-04: cada rol ve solo los módulos que le corresponden.
+         Los módulos de los sprints 2 y 3 se muestran deshabilitados. -->
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        <th:block sec:authorize="hasRole('ADMINISTRADOR')">
+            <div class="col"><a th:href="@{/admin/usuarios}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-people fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Usuarios y roles</h2><p class="text-muted small mb-0">Crear usuarios, asignar roles y desactivar cuentas.</p></div></a></div>
+            <div class="col"><a th:href="@{/admin/salas}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-grid-3x3 fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Salas</h2><p class="text-muted small mb-0">Registrar salas y generar su mapa de sillas.</p></div></a></div>
+            <div class="col"><a th:href="@{/admin/auditoria}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-journal-text fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Auditoría completa</h2><p class="text-muted small mb-0">Filtrar por usuario, acción, entidad y fechas.</p></div></a></div>
+        </th:block>
+
+        <th:block sec:authorize="hasRole('PROGRAMADOR')">
+            <div class="col"><a th:href="@{/cartelera/peliculas}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-camera-reels fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Películas</h2><p class="text-muted small mb-0">Registrar películas con sus géneros y póster.</p></div></a></div>
+            <div class="col"><a th:href="@{/salas}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-grid-3x3 fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Salas</h2><p class="text-muted small mb-0">Consultar salas y su mapa de sillas.</p></div></a></div>
+            <div class="col"><a th:href="@{/cartelera/funciones}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-calendar-event fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Funciones</h2><p class="text-muted small mb-0">Programar funciones sin cruces de horario.</p></div></a></div>
+        </th:block>
+
+        <th:block sec:authorize="hasRole('TAQUILLERO')">
+            <div class="col"><a th:href="@{/salas}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-grid-3x3 fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Salas</h2><p class="text-muted small mb-0">Consultar salas y su mapa de sillas.</p></div></a></div>
+            <div class="col"><a th:href="@{/taquilla/venta}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-ticket-perforated fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Vender boletas</h2><p class="text-muted small mb-0">Venta en taquilla con mapa de sillas y cambio en efectivo.</p></div></a></div>
+            <div class="col"><a th:href="@{/taquilla/reservas}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-upc-scan fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Cobrar reserva</h2><p class="text-muted small mb-0">Buscar una reserva en línea por su código y cobrarla.</p></div></a></div>
+            <div class="col"><a th:href="@{/taquilla/ingreso}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-qr-code-scan fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Validar ingreso</h2><p class="text-muted small mb-0">Escanear el QR de la boleta en la entrada de la sala.</p></div></a></div>
+        </th:block>
+
+        <th:block sec:authorize="hasRole('CONFITERIA')">
+            <div class="col"><a th:href="@{/confiteria/productos}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-box-seam fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Productos e inventario</h2><p class="text-muted small mb-0">Precios, stock y alertas de productos por agotarse.</p></div></a></div>
+            <div class="col"><a th:href="@{/confiteria/combos}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-collection fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Combos</h2><p class="text-muted small mb-0">Combos más baratos que sus productos por separado.</p></div></a></div>
+            <div class="col"><a th:href="@{/confiteria/venta}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-cart fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Vender confitería</h2><p class="text-muted small mb-0">Registrar ventas que descuentan el inventario.</p></div></a></div>
+        </th:block>
+
+        <th:block sec:authorize="hasRole('GERENTE')">
+            <div class="col"><a th:href="@{/salas}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-grid-3x3 fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Salas</h2><p class="text-muted small mb-0">Consultar salas y su capacidad.</p></div></a></div>
+            <div class="col"><a th:href="@{/gerencia/reportes}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-bar-chart fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Reportes</h2><p class="text-muted small mb-0">Ocupación e ingresos por película, con gráfico y CSV.</p></div></a></div>
+        </th:block>
+
+        <th:block sec:authorize="hasRole('CLIENTE')">
+            <div class="col"><a th:href="@{/}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-film fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Cartelera y reservas</h2><p class="text-muted small mb-0">Elige una función y reserva tus sillas en el mapa.</p></div></a></div>
+            <div class="col"><a th:href="@{/reservas/mias}" class="card tarjeta-modulo h-100 text-decoration-none">
+                <div class="card-body"><i class="bi bi-ticket fs-2 text-danger"></i>
+                    <h2 class="h5 mt-2">Mis reservas</h2><p class="text-muted small mb-0">Pagar, ver tus boletas con QR y cancelar.</p></div></a></div>
+        </th:block>
+    </div>
+
+    <section th:if="${auditorias}" class="mt-5">
+        <h2 class="h5"><i class="bi bi-journal-text"></i> Últimos movimientos de auditoría</h2>
+        <div class="table-responsive">
+            <table class="table table-sm table-striped bg-white">
+                <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th></tr></thead>
+                <tbody>
+                <tr th:each="a : ${auditorias}">
+                    <td class="text-nowrap" th:text="${#temporals.format(a.fecha, 'dd/MM HH:mm:ss')}"></td>
+                    <td th:text="${a.correoUsuario}"></td>
+                    <td><span class="badge text-bg-secondary" th:text="${a.accion}"></span></td>
+                    <td class="small" th:text="${a.detalle}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

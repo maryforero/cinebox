@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/base :: head('Cartelera')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+
+    <section class="hero p-4 p-md-5 mb-4">
+        <h1 class="display-6 fw-bold">Bienvenido a CineBox</h1>
+        <p class="lead mb-3">Elige el día, la película y la función. Reserva tu silla en el mapa en menos de un minuto.</p>
+        <div sec:authorize="!isAuthenticated()">
+            <a class="btn btn-warning me-2" th:href="@{/registro}">Crear mi cuenta</a>
+            <a class="btn btn-outline-light" th:href="@{/login}">Iniciar sesión</a>
+        </div>
+    </section>
+
+    <!-- HU-08: cartelera por fecha (hoy y los próximos 6 días) con filtro por género -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div class="dias">
+            <a th:each="d, it : ${dias}" th:href="@{/(fecha=${d}, genero=${genero})}"
+               class="dia" th:classappend="${d == fecha} ? 'activo'">
+                <span class="dia-semana" th:text="${it.first} ? 'Hoy' : ${#temporals.format(d, 'EEE')}">Hoy</span>
+                <span class="dia-numero" th:text="${#temporals.format(d, 'd')}">26</span>
+                <span class="dia-mes" th:text="${#temporals.format(d, 'MMM')}">nov</span>
+            </a>
+        </div>
+        <form th:action="@{/}" method="get" class="d-flex gap-2">
+            <input type="hidden" name="fecha" th:value="${fecha}">
+            <select name="genero" class="form-select form-select-sm" aria-label="Filtrar por género" onchange="this.form.submit()">
+                <option value="">Todos los géneros</option>
+                <option th:each="g : ${generos}" th:value="${g.id}" th:text="${g.nombre}" th:selected="${g.id == genero}"></option>
+            </select>
+        </form>
+    </div>
+
+    <h2 class="h4 mb-3">En cartelera · <span class="text-muted" th:text="${#temporals.format(fecha, 'EEEE d ''de'' MMMM')}">jueves</span></h2>
+
+    <div class="row g-3">
+        <div class="col-lg-6" th:each="pc : ${cartelera}">
+            <div class="card h-100 shadow-sm pelicula-cartelera">
+                <div class="row g-0 h-100">
+                    <div class="col-4">
+                        <img th:if="${pc.pelicula.tienePoster()}" th:src="@{/peliculas/{id}/poster(id=${pc.pelicula.id})}"
+                             class="poster h-100" th:alt="${pc.pelicula.titulo}">
+                        <div th:unless="${pc.pelicula.tienePoster()}" class="poster h-100"><i class="bi bi-film"></i></div>
+                    </div>
+                    <div class="col-8">
+                        <div class="card-body">
+                            <h3 class="card-title mb-1" th:text="${pc.pelicula.titulo}">Título</h3>
+                            <span class="badge text-bg-dark" th:text="${pc.pelicula.clasificacion.nombre}">12+</span>
+                            <span class="badge text-bg-light" th:text="${pc.pelicula.duracionMin} + ' min'">100 min</span>
+                            <p class="small text-muted mt-2 mb-3">
+                                <span th:each="g, it : ${pc.pelicula.generos}" th:text="${g.nombre} + (${it.last} ? '' : ', ')"></span>
+                            </p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <th:block th:each="fd : ${pc.funciones}" th:with="f=${fd.funcion}">
+                                    <!-- El cliente reserva; el taquillero vende; quien no ha entrado va al login -->
+                                    <a sec:authorize="hasRole('CLIENTE') or !isAuthenticated()" th:unless="${fd.agotada}"
+                                       th:href="@{/reservas/funcion/{id}(id=${f.id})}" class="funcion">
+                                        <strong th:text="${#temporals.format(f.horaInicio, 'h:mm a')}">3:00 p. m.</strong>
+                                        <small th:text="${f.sala.nombre} + ' · ' + ${f.formato}">Sala 1 · 2D</small>
+                                        <small class="libres" th:text="${fd.libres} + ' libres'">80 libres</small>
+                                    </a>
+                                    <a sec:authorize="hasRole('TAQUILLERO')" th:unless="${fd.agotada}"
+                                       th:href="@{/taquilla/venta/{id}(id=${f.id})}" class="funcion">
+                                        <strong th:text="${#temporals.format(f.horaInicio, 'h:mm a')}">3:00 p. m.</strong>
+                                        <small th:text="${f.sala.nombre} + ' · ' + ${f.formato}">Sala 1 · 2D</small>
+                                        <small class="libres" th:text="${fd.libres} + ' libres'">80 libres</small>
+                                    </a>
+                                    <span sec:authorize="isAuthenticated() and !hasAnyRole('CLIENTE','TAQUILLERO')" th:unless="${fd.agotada}" class="funcion inactiva">
+                                        <strong th:text="${#temporals.format(f.horaInicio, 'h:mm a')}">3:00 p. m.</strong>
+                                        <small th:text="${f.sala.nombre} + ' · ' + ${f.formato}">Sala 1 · 2D</small>
+                                        <small class="libres" th:text="${fd.libres} + ' libres'">80 libres</small>
+                                    </span>
+                                    <span th:if="${fd.agotada}" class="funcion agotada">
+                                        <strong th:text="${#temporals.format(f.horaInicio, 'h:mm a')}">3:00 p. m.</strong>
+                                        <small th:text="${f.sala.nombre}">Sala</small>
+                                        <small class="libres">Agotada</small>
+                                    </span>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:if="${#lists.isEmpty(cartelera)}" class="text-center text-muted py-5">
+        <i class="bi bi-camera-reels display-4"></i>
+        <p class="mt-2">No hay funciones disponibles para este día. Prueba con otra fecha.</p>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

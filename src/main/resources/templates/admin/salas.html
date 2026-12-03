@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragmentos/base :: head('Salas')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="h3 mb-0"><i class="bi bi-grid-3x3"></i> Salas</h1>
+        <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/admin/salas/nueva}" class="btn btn-danger"><i class="bi bi-plus-lg"></i> Nueva sala</a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        <div class="col" th:each="s : ${salas}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h2 class="h5" th:text="${s.nombre}">Sala</h2>
+                        <span class="badge align-self-start" th:classappend="${s.tipo.nombre == 'VIP'} ? 'text-bg-warning' : 'text-bg-secondary'" th:text="${s.tipo.nombre}"></span>
+                    </div>
+                    <p class="mb-1"><strong th:text="${s.capacidad}">80</strong> sillas
+                        (<span th:text="${s.filas}"></span> filas × <span th:text="${s.columnas}"></span> columnas)</p>
+                    <p class="small text-muted mb-2" th:text="${s.filasPreferenciales} + ' filas preferenciales'"></p>
+                    <span th:unless="${s.activa}" class="badge text-bg-secondary">Inactiva</span>
+                </div>
+                <div class="card-footer bg-white">
+                    <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/admin/salas/{id}(id=${s.id})}" class="btn btn-sm btn-outline-secondary">Ver mapa</a>
+                    <a sec:authorize="!hasRole('ADMINISTRADOR')" th:href="@{/salas/{id}(id=${s.id})}" class="btn btn-sm btn-outline-secondary">Ver mapa</a>
+                    <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/admin/salas/{id}/editar(id=${s.id})}" class="btn btn-sm btn-outline-primary">Editar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

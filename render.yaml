@@ -1,0 +1,22 @@
+# Blueprint de Render para CineBox (Dashboard de Render → New → Blueprint → este repositorio).
+# Las variables con "sync: false" las escribe la persona en Render al crear el servicio:
+# son los datos del complemento MySQL de Clever Cloud (pestaña Information). No van en el código.
+services:
+  - type: web
+    name: cinebox
+    runtime: docker
+    plan: free
+    region: ohio            # la región de Render más cercana a la base de Clever Cloud (Montreal)
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    envVars:
+      - key: MYSQL_ADDON_HOST
+        sync: false
+      - key: MYSQL_ADDON_PORT
+        value: "3306"
+      - key: MYSQL_ADDON_DB
+        sync: false
+      - key: MYSQL_ADDON_USER
+        sync: false
+      - key: MYSQL_ADDON_PASSWORD
+        sync: false

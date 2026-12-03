@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Cobrar reserva')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <h1><i class="bi bi-upc-scan"></i> Cobrar reserva</h1>
+    <p class="text-muted">Busca la reserva que el cliente hizo en línea por su código (por ejemplo CB4K7Q2M).</p>
+
+    <form th:action="@{/taquilla/reservas}" method="get" class="row g-2 mb-4">
+        <div class="col-sm-6 col-md-4">
+            <input type="text" name="codigo" class="form-control text-uppercase" th:value="${codigo}" placeholder="Código de reserva" required>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-danger"><i class="bi bi-search"></i> Buscar</button></div>
+    </form>
+
+    <div th:if="${reserva}" class="card shadow-sm" style="max-width: 560px" th:with="r=${reserva}, f=${reserva.funcion}">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h2 class="h5" th:text="${r.codigo}"></h2>
+                <span class="badge estado" th:classappend="'reserva-' + ${#strings.toLowerCase(r.estado)}" th:text="${r.estado}"></span>
+            </div>
+            <p class="mb-1" th:text="${f.pelicula.titulo} + ' · ' + ${f.sala.nombre}"></p>
+            <p class="mb-1 text-muted" th:text="${#temporals.format(f.fecha, 'EEEE d MMM')} + ' · ' + ${#temporals.format(f.horaInicio, 'h:mm a')}"></p>
+            <p class="mb-1"><span class="text-muted">Cliente:</span> <span th:text="${r.usuario != null} ? ${r.usuario.nombre} : 'Venta en taquilla'"></span></p>
+            <p class="mb-1"><span class="text-muted">Sillas:</span> <span th:text="${r.sillasTexto}"></span></p>
+            <p class="total" th:text="'$ ' + ${#numbers.formatDecimal(r.total, 0, 'POINT', 0, 'COMMA')}"></p>
+
+            <form th:if="${r.pendiente}" th:action="@{/taquilla/reservas/{id}/cobrar(id=${r.id})}" method="post" class="row g-2">
+                <div class="col-sm-6">
+                    <select class="form-select" name="medio" aria-label="Medio de pago">
+                        <option value="EFECTIVO">Efectivo</option>
+                        <option value="DATAFONO">Datáfono</option>
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <input type="number" class="form-control" name="recibido" placeholder="Valor recibido" min="0" step="1000">
+                </div>
+                <div class="col-12"><button type="submit" class="btn btn-danger w-100">Cobrar y entregar boletas</button></div>
+            </form>
+            <a th:if="${r.pagada}" th:href="@{/taquilla/boletas/{id}(id=${r.id})}" class="btn btn-outline-primary">Ver e imprimir boletas</a>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Nuevo usuario')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4"><i class="bi bi-person-plus"></i> Nuevo usuario</h1>
+                    <form th:action="@{/admin/usuarios}" th:object="${form}" method="post" novalidate>
+                        <div th:replace="~{fragmentos/campos :: errorGlobal}"></div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="idRol" class="form-label">Rol</label>
+                                <select class="form-select" th:field="*{idRol}" th:errorclass="is-invalid" required>
+                                    <option value="">Selecciona un rol</option>
+                                    <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.nombreVisible}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{idRol}"></div>
+                            </div>
+                            <div class="col-md-6"></div>
+                            <th:block th:replace="~{fragmentos/campos :: persona}"></th:block>
+                            <input type="hidden" th:field="*{aceptaDatos}">
+                        </div>
+                        <button type="submit" class="btn btn-danger mt-4">Crear usuario</button>
+                        <a th:href="@{/admin/usuarios}" class="btn btn-link mt-4">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

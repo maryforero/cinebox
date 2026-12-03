@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Iniciar sesión')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4 text-center"><i class="bi bi-person-lock"></i> Iniciar sesión</h1>
+                    <div th:replace="~{fragmentos/base :: alertas}"></div>
+                    <div th:if="${param.salida}" class="alert alert-info">Cerraste sesión correctamente.</div>
+
+                    <form id="formLogin" th:action="@{/login}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="correo" class="form-label">Correo</label>
+                            <input type="email" class="form-control" id="correo" name="correo" required maxlength="100" autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label for="contrasena" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" id="contrasena" name="contrasena" required maxlength="64">
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Entrar</button>
+                    </form>
+                    <p class="text-center small mt-3 mb-0">¿No tienes cuenta? <a th:href="@{/registro}">Regístrate</a></p>
+                </div>
+            </div>
+
+            <!-- Acceso rápido para la demostración: entra con un usuario de prueba de cada rol.
+                 Se apaga con cinebox.acceso-rapido=false en application.properties. -->
+            <div th:if="${accesoRapido}" class="acceso-rapido mt-4">
+                <p class="text-center small text-muted mb-2"><i class="bi bi-lightning-charge"></i> Acceso rápido (demostración)</p>
+                <div class="row row-cols-3 g-2">
+                    <div class="col"><button type="button" class="btn-rol" data-correo="admin@cinebox.test"><i class="bi bi-shield-lock"></i><span>Administrador</span></button></div>
+                    <div class="col"><button type="button" class="btn-rol" data-correo="cartelera@cinebox.test"><i class="bi bi-camera-reels"></i><span>Cartelera</span></button></div>
+                    <div class="col"><button type="button" class="btn-rol" data-correo="taquilla1@cinebox.test"><i class="bi bi-ticket-perforated"></i><span>Taquilla</span></button></div>
+                    <div class="col"><button type="button" class="btn-rol" data-correo="confiteria@cinebox.test"><i class="bi bi-cup-straw"></i><span>Confitería</span></button></div>
+                    <div class="col"><button type="button" class="btn-rol" data-correo="gerencia@cinebox.test"><i class="bi bi-bar-chart"></i><span>Gerencia</span></button></div>
+                    <div class="col"><button type="button" class="btn-rol" data-correo="cliente1@cinebox.test"><i class="bi bi-person"></i><span>Cliente</span></button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+<script th:if="${accesoRapido}" th:inline="javascript">
+    // Llena el formulario con el usuario de prueba del rol elegido y lo envía
+    // (la contraseña de prueba está en docs/usuarios_prueba.md).
+    document.querySelectorAll('.btn-rol').forEach(boton => boton.addEventListener('click', () => {
+        document.getElementById('correo').value = boton.dataset.correo;
+        document.getElementById('contrasena').value = /*[[${claveDemo}]]*/ '';
+        document.querySelectorAll('.btn-rol').forEach(b => b.disabled = true);
+        boton.classList.add('cargando');
+        document.getElementById('formLogin').submit();
+    }));
+</script>
+</body>
+</html>

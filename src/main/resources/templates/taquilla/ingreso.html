@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Validar ingreso')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <h1><i class="bi bi-qr-code-scan"></i> Validar ingreso</h1>
+    <p class="text-muted">Escanea el QR de la boleta con la cámara o escribe su código. Cada boleta sirve una sola vez,
+        desde 30 minutos antes hasta 20 minutos después del inicio de la función.</p>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <!-- La lectura con cámara se hace en el navegador; la validación siempre en el servidor -->
+                    <div id="lector" class="lector-qr"></div>
+                    <button type="button" class="btn btn-outline-secondary w-100 mt-2" id="btnCamara">
+                        <i class="bi bi-camera"></i> Usar la cámara
+                    </button>
+                    <form th:action="@{/taquilla/ingreso}" method="post" id="formIngreso" class="mt-3">
+                        <label class="form-label" for="codigo">Código de la boleta</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="codigo" name="codigo" autocomplete="off" autofocus
+                                   placeholder="ej. 3f2a9c1e-…">
+                            <button type="submit" class="btn btn-danger">Validar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div th:if="${resultado}" class="resultado-ingreso" th:classappend="${resultado.valido} ? 'valido' : 'rechazado'">
+                <i class="bi" th:classappend="${resultado.valido} ? 'bi-check-circle-fill' : 'bi-x-octagon-fill'"></i>
+                <h2 th:text="${resultado.mensaje}">Puede ingresar</h2>
+                <th:block th:if="${resultado.boleta}" th:with="b=${resultado.boleta}">
+                    <p class="mb-1 fs-5" th:text="${b.funcion.pelicula.titulo}"></p>
+                    <p class="mb-0">
+                        <span th:text="${b.funcion.sala.nombre}"></span> ·
+                        <strong class="fs-4" th:text="'Silla ' + ${b.silla.etiqueta}"></strong> ·
+                        <span th:text="${#temporals.format(b.funcion.horaInicio, 'h:mm a')}"></span>
+                    </p>
+                </th:block>
+            </div>
+            <div th:unless="${resultado}" class="text-center text-muted py-5">
+                <i class="bi bi-upc-scan display-3"></i>
+                <p class="mt-2">Aquí aparece el resultado de la validación.</p>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    (function () {
+        const boton = document.getElementById('btnCamara');
+        let lector = null;
+        boton.addEventListener('click', () => {
+            if (typeof Html5Qrcode === 'undefined') {
+                boton.textContent = 'La cámara no está disponible; escribe el código';
+                return;
+            }
+            if (lector) return;
+            lector = new Html5Qrcode('lector');
+            lector.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, texto => {
+                lector.stop();
+                document.getElementById('codigo').value = texto;
+                document.getElementById('formIngreso').submit();
+            }).catch(() => { boton.textContent = 'No se pudo abrir la cámara; escribe el código'; lector = null; });
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Boletas')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4" th:with="r=${reserva}, f=${reserva.funcion}">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 no-imprimir">
+        <div>
+            <h1 class="mb-0">Boletas · <span th:text="${r.codigo}"></span></h1>
+            <span class="badge estado" th:classappend="'reserva-' + ${#strings.toLowerCase(r.estado)}" th:text="${r.estado}"></span>
+            <span class="text-muted small ms-2" th:text="'Canal ' + ${r.canal}"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Imprimir</button>
+            <a th:unless="${taquilla}" th:href="@{/reservas/mias}" class="btn btn-link">Mis reservas</a>
+            <a th:if="${taquilla}" th:href="@{/taquilla/venta}" class="btn btn-danger"><i class="bi bi-plus-lg"></i> Nueva venta</a>
+        </div>
+    </div>
+
+    <!-- HU-10: una boleta por silla con su código QR único -->
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="b : ${r.boletas}">
+            <div class="boleta">
+                <div class="boleta-cabecera">
+                    <span><i class="bi bi-film"></i> CINEBOX</span>
+                    <span th:text="${f.formato}">2D</span>
+                </div>
+                <div class="boleta-cuerpo">
+                    <h2 th:text="${f.pelicula.titulo}">Película</h2>
+                    <div class="boleta-datos">
+                        <div><small>Fecha</small><strong th:text="${#temporals.format(f.fecha, 'EEE d MMM')}"></strong></div>
+                        <div><small>Hora</small><strong th:text="${#temporals.format(f.horaInicio, 'h:mm a')}"></strong></div>
+                        <div><small>Sala</small><strong th:text="${f.sala.nombre}"></strong></div>
+                        <div><small>Silla</small><strong class="boleta-silla" th:text="${b.silla.etiqueta}">C5</strong></div>
+                    </div>
+                </div>
+                <div class="boleta-qr">
+                    <img th:if="${r.pagada}" th:src="@{/boletas/{c}/qr.png(c=${b.codigo})}" alt="Código QR de la boleta" width="150" height="150">
+                    <p th:unless="${r.pagada}" class="small text-muted">El QR aparece cuando la reserva está pagada.</p>
+                    <code class="small" th:text="${b.codigo}"></code>
+                    <span class="small" th:text="'$' + ${#numbers.formatDecimal(b.precio, 0, 'POINT', 0, 'COMMA')} + ' · ' + ${b.silla.tipo}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form th:if="${puedeCancelar}" th:action="@{/reservas/{id}/cancelar(id=${r.id})}" method="post" class="mt-4 no-imprimir"
+          onsubmit="return confirm('¿Cancelar esta reserva? Las sillas quedarán libres y se registra un reembolso simulado.')">
+        <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle"></i> Cancelar reserva</button>
+        <span class="small text-muted ms-2">Se puede cancelar hasta 2 horas antes de la función.</span>
+    </form>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

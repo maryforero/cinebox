@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Registro')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-1"><i class="bi bi-person-plus"></i> Crear mi cuenta</h1>
+                    <p class="text-muted small mb-4">Tu cuenta tendrá el rol Cliente y podrás reservar boletas en línea.</p>
+
+                    <form th:action="@{/registro}" th:object="${form}" method="post" novalidate>
+                        <div th:replace="~{fragmentos/campos :: errorGlobal}"></div>
+                        <div class="row g-3">
+                            <th:block th:replace="~{fragmentos/campos :: persona}"></th:block>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" th:field="*{aceptaDatos}" th:errorclass="is-invalid">
+                                    <label class="form-check-label" th:for="${#ids.prev('aceptaDatos')}">
+                                        Acepto el tratamiento de mis datos personales según la Ley 1581 de 2012.
+                                    </label>
+                                    <div class="invalid-feedback" th:errors="*{aceptaDatos}"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-danger mt-4">Crear cuenta</button>
+                        <a th:href="@{/login}" class="btn btn-link mt-4">Ya tengo cuenta</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Sala')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4" th:text="${form.id == null} ? 'Nueva sala' : 'Editar sala'">Sala</h1>
+                    <form th:action="@{/admin/salas}" th:object="${form}" method="post" novalidate>
+                        <div th:replace="~{fragmentos/campos :: errorGlobal}"></div>
+                        <input type="hidden" th:field="*{id}">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="nombre" class="form-label">Nombre</label>
+                                <input type="text" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="40" required>
+                                <div class="invalid-feedback" th:errors="*{nombre}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label for="idTipo" class="form-label">Tipo de sala</label>
+                                <select class="form-select" th:field="*{idTipo}" th:errorclass="is-invalid" required>
+                                    <option value="">Selecciona</option>
+                                    <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{idTipo}"></div>
+                            </div>
+                            <div class="col-4">
+                                <label for="filas" class="form-label">Filas</label>
+                                <input type="number" class="form-control" th:field="*{filas}" th:errorclass="is-invalid" min="3" max="15" required>
+                                <div class="invalid-feedback" th:errors="*{filas}"></div>
+                            </div>
+                            <div class="col-4">
+                                <label for="columnas" class="form-label">Columnas</label>
+                                <input type="number" class="form-control" th:field="*{columnas}" th:errorclass="is-invalid" min="4" max="20" required>
+                                <div class="invalid-feedback" th:errors="*{columnas}"></div>
+                            </div>
+                            <div class="col-4">
+                                <label for="filasPreferenciales" class="form-label">Preferenciales</label>
+                                <input type="number" class="form-control" th:field="*{filasPreferenciales}" th:errorclass="is-invalid" min="0" max="5" required>
+                                <div class="invalid-feedback" th:errors="*{filasPreferenciales}"></div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" th:field="*{activa}">
+                                    <label class="form-check-label" th:for="${#ids.prev('activa')}">Sala activa</label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-danger mt-4">Guardar sala</button>
+                        <a th:href="@{/admin/salas}" class="btn btn-link mt-4">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- REQ-06.2: vista previa del mapa antes de guardar -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body mapa">
+                    <h2 class="h6 text-muted">Vista previa · <span id="totalSillas">0</span> sillas</h2>
+                    <div class="pantalla">PANTALLA</div>
+                    <div id="vistaPrevia"></div>
+                    <p class="leyenda text-center small mt-3 mb-0">
+                        <span class="silla silla-general"></span> General
+                        <span class="silla silla-preferencial ms-3"></span> Preferencial
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+<script th:src="@{/js/vista-previa-sala.js}"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d0e12">
+    <title>CineBox Móvil</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="movil.css">
+</head>
+<body>
+<!-- HU-17: aplicación móvil que solo habla con la API GraphQL de CineBox (POST /graphql) -->
+<div class="telefono">
+    <header class="barra">
+        <span class="marca"><i class="bi bi-film"></i> CineBox</span>
+        <button class="btn-api" id="btnVerApi" title="Ver la consulta GraphQL"><i class="bi bi-code-slash"></i> API</button>
+    </header>
+
+    <main id="pantalla"></main>
+
+    <nav class="pestanas">
+        <button class="pestana activa" data-vista="cartelera"><i class="bi bi-camera-reels"></i><span>Cartelera</span></button>
+        <button class="pestana" data-vista="reservas"><i class="bi bi-ticket"></i><span>Mis reservas</span></button>
+        <button class="pestana" data-vista="cuenta"><i class="bi bi-person-circle"></i><span>Cuenta</span></button>
+    </nav>
+
+    <div class="hoja" id="hojaApi" hidden>
+        <div class="hoja-contenido">
+            <div class="hoja-titulo">Última consulta a la API <button id="cerrarApi" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button></div>
+            <p class="pista">POST /graphql · solo los campos que la app necesita</p>
+            <pre id="consultaApi"></pre>
+            <p class="pista">Respuesta</p>
+            <pre id="respuestaApi"></pre>
+        </div>
+    </div>
+    <div class="aviso" id="aviso" hidden></div>
+</div>
+<script src="movil.js"></script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Campos compartidos por el registro de clientes (HU-02) y la creación de usuarios (HU-03) -->
+<th:block th:fragment="persona">
+    <div class="col-md-6">
+        <label for="nombre" class="form-label">Nombre completo</label>
+        <input type="text" class="form-control" th:field="*{nombre}" th:errorclass="is-invalid" maxlength="80" required>
+        <div class="invalid-feedback" th:errors="*{nombre}"></div>
+    </div>
+    <div class="col-md-6">
+        <label for="documento" class="form-label">Documento</label>
+        <input type="text" class="form-control" th:field="*{documento}" th:errorclass="is-invalid" inputmode="numeric" maxlength="12" required>
+        <div class="invalid-feedback" th:errors="*{documento}"></div>
+    </div>
+    <div class="col-md-6">
+        <label for="correo" class="form-label">Correo</label>
+        <input type="email" class="form-control" th:field="*{correo}" th:errorclass="is-invalid" maxlength="100" required>
+        <div class="invalid-feedback" th:errors="*{correo}"></div>
+    </div>
+    <div class="col-md-6">
+        <label for="telefono" class="form-label">Teléfono</label>
+        <input type="tel" class="form-control" th:field="*{telefono}" th:errorclass="is-invalid" inputmode="numeric" maxlength="10" placeholder="3001234567" required>
+        <div class="invalid-feedback" th:errors="*{telefono}"></div>
+    </div>
+    <div class="col-md-6">
+        <label for="fechaNacimiento" class="form-label">Fecha de nacimiento</label>
+        <input type="date" class="form-control" th:field="*{fechaNacimiento}" th:errorclass="is-invalid" required>
+        <div class="invalid-feedback" th:errors="*{fechaNacimiento}"></div>
+    </div>
+    <div class="col-md-6"></div>
+    <div class="col-md-6">
+        <label for="contrasena" class="form-label">Contraseña</label>
+        <input type="password" class="form-control" th:field="*{contrasena}" th:errorclass="is-invalid" maxlength="64" required>
+        <div class="form-text">Mínimo 8 caracteres, con mayúscula, minúscula y número.</div>
+        <div class="invalid-feedback" th:errors="*{contrasena}"></div>
+    </div>
+    <div class="col-md-6">
+        <label for="confirmacion" class="form-label">Confirmar contraseña</label>
+        <input type="password" class="form-control" th:field="*{confirmacion}" th:errorclass="is-invalid" maxlength="64" required>
+        <div class="invalid-feedback" th:errors="*{confirmacion}"></div>
+    </div>
+</th:block>
+
+<div th:fragment="errorGlobal" th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger">
+    <p class="mb-0" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+</div>
+</body>
+</html>

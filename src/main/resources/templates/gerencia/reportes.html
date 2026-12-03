@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Reportes')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="mb-0"><i class="bi bi-bar-chart"></i> Reportes</h1>
+        <a th:if="${reporte}" class="btn btn-outline-secondary"
+           th:href="@{/gerencia/reportes.csv(desde=${desde}, hasta=${hasta}, pelicula=${pelicula})}"><i class="bi bi-filetype-csv"></i> Exportar CSV</a>
+    </div>
+
+    <form th:action="@{/gerencia/reportes}" method="get" class="row g-2 mb-4">
+        <div class="col-6 col-md-3"><label class="form-label small" for="desde">Desde</label>
+            <input type="date" id="desde" name="desde" class="form-control" th:value="${desde}"></div>
+        <div class="col-6 col-md-3"><label class="form-label small" for="hasta">Hasta</label>
+            <input type="date" id="hasta" name="hasta" class="form-control" th:value="${hasta}"></div>
+        <div class="col-md-4"><label class="form-label small" for="pelicula">Película</label>
+            <select id="pelicula" name="pelicula" class="form-select">
+                <option value="">Todas</option>
+                <option th:each="p : ${peliculas}" th:value="${p.id}" th:text="${p.titulo}" th:selected="${p.id == pelicula}"></option>
+            </select></div>
+        <div class="col-md-2 d-grid align-items-end"><button class="btn btn-danger mt-md-4" type="submit">Consultar</button></div>
+    </form>
+
+    <th:block th:if="${reporte}" th:with="r=${reporte}">
+        <!-- REQ-16.1: tarjetas con los totales del rango -->
+        <div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
+            <div class="col"><div class="card kpi h-100"><div class="card-body">
+                <small>Total vendido</small><strong th:text="'$' + ${#numbers.formatDecimal(r.total, 0, 'POINT', 0, 'COMMA')}"></strong></div></div></div>
+            <div class="col"><div class="card kpi h-100"><div class="card-body">
+                <small>Boletas</small><strong th:text="'$' + ${#numbers.formatDecimal(r.ingresosBoletas, 0, 'POINT', 0, 'COMMA')}"></strong>
+                <span class="small text-muted" th:text="${r.boletas} + ' boletas pagadas'"></span></div></div></div>
+            <div class="col"><div class="card kpi h-100"><div class="card-body">
+                <small>Ocupación promedio</small><strong th:text="${r.ocupacionPromedio} + ' %'"></strong></div></div></div>
+            <div class="col"><div class="card kpi h-100"><div class="card-body">
+                <small>Confitería</small><strong th:text="'$' + ${#numbers.formatDecimal(r.ingresosConfiteria, 0, 'POINT', 0, 'COMMA')}"></strong>
+                <span class="small text-muted" th:text="${r.ventasConfiteria} + ' ventas'"></span></div></div></div>
+            <div class="col"><div class="card kpi h-100"><div class="card-body">
+                <small>Películas</small><strong th:text="${#lists.size(r.peliculas)}"></strong></div></div></div>
+        </div>
+
+        <div class="row g-4">
+            <!-- REQ-16.2: gráfico de barras e ingresos por película, de mayor a menor -->
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100"><div class="card-body">
+                    <h2 class="h6">Ingresos por película</h2>
+                    <canvas id="grafico" height="260"
+                            th:attr="data-titulos=${#strings.listJoin(r.peliculas.![titulo], '|')},data-ingresos=${#strings.listJoin(r.peliculas.![ingresos], '|')},data-ocupacion=${#strings.listJoin(r.peliculas.![ocupacion], '|')}"></canvas>
+                </div></div>
+            </div>
+            <div class="col-lg-6">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle bg-white">
+                        <thead class="table-light"><tr><th>Película</th><th>Funciones</th><th>Boletas</th><th>Ingresos</th><th>Ocupación</th></tr></thead>
+                        <tbody>
+                        <tr th:each="f : ${r.peliculas}">
+                            <td class="fw-semibold" th:text="${f.titulo}"></td>
+                            <td th:text="${f.funciones}"></td>
+                            <td th:text="${f.boletas}"></td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(f.ingresos, 0, 'POINT', 0, 'COMMA')}"></td>
+                            <td>
+                                <div class="barra-ocupacion"><span th:style="'width:' + ${f.ocupacion} + '%'"></span></div>
+                                <small th:text="${f.ocupacion} + ' %'"></small>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        const lienzo = document.getElementById('grafico');
+        if (!lienzo || typeof Chart === 'undefined') return;
+        const titulos = lienzo.dataset.titulos ? lienzo.dataset.titulos.split('|') : [];
+        const ingresos = lienzo.dataset.ingresos ? lienzo.dataset.ingresos.split('|').map(Number) : [];
+        new Chart(lienzo, {
+            type: 'bar',
+            data: { labels: titulos, datasets: [{ label: 'Ingresos', data: ingresos, backgroundColor: '#ffb627', borderRadius: 8 }] },
+            options: {
+                indexAxis: 'y',
+                plugins: { legend: { display: false },
+                           tooltip: { callbacks: { label: c => '$' + c.parsed.x.toLocaleString('es-CO') } } },
+                scales: {
+                    x: { ticks: { color: '#9a9caa', callback: v => '$' + (v / 1000) + 'k' }, grid: { color: '#2c2f3b' } },
+                    y: { ticks: { color: '#ecebe6' }, grid: { display: false } }
+                }
+            }
+        });
+    })();
+</script>
+</body>
+</html>

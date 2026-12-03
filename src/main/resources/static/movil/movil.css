@@ -1,0 +1,121 @@
+/* CineBox Móvil: mismo tema de sala de cine, diseñado para la pantalla de un celular */
+:root {
+    --fondo: #0d0e12; --sup: #16181f; --sup2: #1e2029; --borde: #2c2f3b;
+    --texto: #ecebe6; --suave: #9a9caa; --ambar: #ffb627; --carmesi: #e5383b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+    font-family: "DM Sans", system-ui, sans-serif; color: var(--texto);
+    background: radial-gradient(ellipse at top, #2a1014, #0d0e12 60%);
+    display: flex; justify-content: center; align-items: center; min-height: 100vh;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, .marca, .codigo, .total-grande { font-family: "Bebas Neue", sans-serif; letter-spacing: .05em; font-weight: 400; }
+
+/* En computador se ve como un teléfono; en el celular ocupa toda la pantalla */
+.telefono {
+    position: relative; width: 390px; height: 820px; max-height: 96vh; background: var(--fondo);
+    border-radius: 2.4rem; border: 10px solid #000; box-shadow: 0 30px 80px rgba(0, 0, 0, .7), 0 0 0 2px #333;
+    display: flex; flex-direction: column; overflow: hidden;
+}
+@media (max-width: 500px) {
+    body { display: block; }
+    .telefono { width: 100%; height: 100vh; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+}
+
+.barra {
+    display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.1rem .7rem;
+    border-bottom: 3px dotted var(--ambar);
+}
+.marca { font-size: 1.8rem; color: var(--ambar); }
+.marca i { color: var(--carmesi); }
+.btn-api { background: var(--sup2); border: 1px solid var(--borde); border-radius: 2rem; padding: .3rem .8rem; font-size: .8rem; color: var(--ambar); }
+
+main { flex: 1; overflow-y: auto; padding: 1rem 1rem 1.5rem; }
+h1 { font-size: 2rem; margin: .2rem 0; }
+.meta { color: var(--suave); font-size: .8rem; margin: .2rem 0 .6rem; }
+.cargando, .vacio { text-align: center; color: var(--suave); padding: 3rem 1rem; }
+.vacio i { font-size: 2.5rem; }
+.pista { color: var(--suave); font-size: .75rem; }
+
+.dias { display: flex; gap: .45rem; overflow-x: auto; padding-bottom: .6rem; }
+.dia {
+    min-width: 3.3rem; padding: .4rem 0; border-radius: .9rem; background: var(--sup); border: 1px solid var(--borde);
+    display: flex; flex-direction: column; align-items: center;
+}
+.dia small { font-size: .65rem; text-transform: uppercase; color: var(--suave); }
+.dia b { font-family: "Bebas Neue", sans-serif; font-size: 1.5rem; font-weight: 400; line-height: 1; }
+.dia.activo { background: var(--ambar); border-color: var(--ambar); color: #16120a; }
+.dia.activo small { color: #16120a; }
+
+.peli { display: flex; gap: .8rem; background: var(--sup); border: 1px solid var(--borde); border-radius: 1rem; padding: .6rem; margin-top: .7rem; }
+.peli img { width: 82px; aspect-ratio: 2/3; object-fit: cover; border-radius: .6rem; background: #23263a; flex: 0 0 auto; }
+.peli h2 { font-size: 1.35rem; margin: 0; }
+.clas { border: 1px solid var(--ambar); color: var(--ambar); border-radius: 1rem; padding: 0 .4rem; font-size: .7rem; }
+.horas { display: flex; flex-wrap: wrap; gap: .4rem; }
+.hora { background: var(--sup2); border: 1px solid var(--borde); border-radius: .7rem; padding: .3rem .55rem; display: flex; flex-direction: column; align-items: flex-start; }
+.hora b { color: var(--ambar); font-size: .85rem; }
+.hora small { font-size: .62rem; color: var(--suave); }
+.hora.agotada { opacity: .5; }
+
+.volver { background: none; border: 0; color: var(--ambar); padding: 0; font-size: .9rem; }
+.pantalla-cine {
+    margin: .8rem 8% 1rem; height: 18px; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: linear-gradient(#fff, rgba(255, 255, 255, .15)); color: #111; font-size: .6rem; letter-spacing: .4rem; text-align: center; font-weight: 700;
+}
+.mapa { overflow-x: auto; }
+.fila { display: flex; gap: 3px; align-items: center; justify-content: center; margin-bottom: 3px; }
+.fila span { width: 1rem; color: var(--ambar); font-family: "Bebas Neue", sans-serif; text-align: center; }
+.silla {
+    width: 27px; height: 27px; border: 0; border-radius: .45rem .45rem .2rem .2rem; font-size: .6rem; font-weight: 700;
+    background: #2a9d8f; color: #fff; padding: 0; flex: 0 0 auto;
+}
+.silla.pref { background: #c0398b; }
+.silla.ocupada { background: #3a3d4a; color: #6b6f80; cursor: not-allowed; }
+.silla.elegida { background: var(--ambar); color: #16120a; box-shadow: 0 0 10px rgba(255, 182, 39, .7); }
+
+.resumen {
+    position: sticky; bottom: -1.5rem; margin: 1rem -1rem -1.5rem; padding: .8rem 1rem 1.2rem; background: var(--sup);
+    border-top: 1px solid var(--borde); display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+}
+.resumen small { display: block; color: var(--suave); font-size: .75rem; }
+.resumen b { font-family: "Bebas Neue", sans-serif; font-size: 1.8rem; color: var(--ambar); font-weight: 400; }
+.primario, .secundario {
+    display: block; text-align: center; text-decoration: none; border-radius: 2rem; padding: .65rem 1.3rem; font-weight: 700; border: 0;
+}
+.primario { background: var(--ambar); color: #16120a; box-shadow: 0 0 18px rgba(255, 182, 39, .3); }
+.primario:disabled { opacity: .45; box-shadow: none; }
+.secundario { background: var(--sup2); border: 1px solid var(--borde); color: var(--texto); margin-top: .5rem; }
+
+.exito { text-align: center; padding: 1.5rem .5rem; display: flex; flex-direction: column; gap: .3rem; }
+.exito > i { font-size: 3.5rem; color: var(--ambar); }
+.codigo { font-size: 2.4rem; color: var(--ambar); margin: 0; }
+.total-grande { font-size: 2rem; margin: 0; }
+
+.reserva { background: var(--sup); border: 1px solid var(--borde); border-left: 4px solid #22c55e; border-radius: .9rem; padding: .7rem .8rem; margin-top: .7rem; font-size: .85rem; }
+.reserva.pendiente { border-left-color: var(--ambar); }
+.reserva.cancelada, .reserva.vencida { border-left-color: var(--carmesi); opacity: .65; }
+.reserva p { margin: .2rem 0; }
+.fila-top { display: flex; justify-content: space-between; gap: .5rem; }
+.estado { font-size: .65rem; border: 1px solid var(--borde); border-radius: 1rem; padding: .05rem .5rem; align-self: flex-start; }
+.reserva .secundario { display: inline-block; padding: .3rem .9rem; font-size: .8rem; }
+
+.pestanas { display: flex; border-top: 1px solid var(--borde); background: var(--sup); }
+.pestana { flex: 1; background: none; border: 0; padding: .55rem 0 .8rem; color: var(--suave); display: flex; flex-direction: column; align-items: center; font-size: .7rem; }
+.pestana i { font-size: 1.3rem; }
+.pestana.activa { color: var(--ambar); }
+
+.hoja { position: absolute; inset: 0; background: rgba(0, 0, 0, .6); display: flex; align-items: flex-end; z-index: 5; }
+.hoja-contenido { background: var(--sup); width: 100%; max-height: 80%; overflow-y: auto; border-radius: 1.3rem 1.3rem 0 0; padding: 1rem; }
+.hoja-titulo { display: flex; justify-content: space-between; font-weight: 700; }
+.hoja-titulo button { background: none; border: 0; }
+.hoja pre { background: #08090c; color: #a5f3c4; padding: .7rem; border-radius: .6rem; font-size: .7rem; white-space: pre-wrap; word-break: break-word; }
+
+.aviso {
+    position: absolute; left: 1rem; right: 1rem; bottom: 4.8rem; background: #22c55e; color: #04220f; padding: .7rem 1rem;
+    border-radius: .9rem; font-weight: 600; font-size: .85rem; z-index: 6; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+}
+.aviso.error { background: var(--carmesi); color: #fff; }
+
+[hidden] { display: none !important; }

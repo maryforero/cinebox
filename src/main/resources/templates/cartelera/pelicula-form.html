@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Película')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4" th:text="${form.id == null} ? 'Nueva película' : 'Editar película'">Película</h1>
+                    <form th:action="@{/cartelera/peliculas}" th:object="${form}" method="post" enctype="multipart/form-data" novalidate>
+                        <div th:replace="~{fragmentos/campos :: errorGlobal}"></div>
+                        <input type="hidden" th:field="*{id}">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label for="titulo" class="form-label">Título</label>
+                                <input type="text" class="form-control" th:field="*{titulo}" th:errorclass="is-invalid" maxlength="120" required>
+                                <div class="invalid-feedback" th:errors="*{titulo}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="anioEstreno" class="form-label">Año de estreno</label>
+                                <input type="number" class="form-control" th:field="*{anioEstreno}" th:errorclass="is-invalid" min="1900" max="2100" required>
+                                <div class="invalid-feedback" th:errors="*{anioEstreno}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label for="sinopsis" class="form-label">Sinopsis</label>
+                                <textarea class="form-control" rows="3" th:field="*{sinopsis}" th:errorclass="is-invalid" maxlength="1000" required></textarea>
+                                <div class="invalid-feedback" th:errors="*{sinopsis}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="duracionMin" class="form-label">Duración (minutos)</label>
+                                <input type="number" class="form-control" th:field="*{duracionMin}" th:errorclass="is-invalid" required>
+                                <div class="invalid-feedback" th:errors="*{duracionMin}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="idClasificacion" class="form-label">Clasificación</label>
+                                <select class="form-select" th:field="*{idClasificacion}" th:errorclass="is-invalid" required>
+                                    <option value="">Selecciona</option>
+                                    <option th:each="c : ${clasificaciones}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{idClasificacion}"></div>
+                            </div>
+                            <div class="col-12">
+                                <span class="form-label d-block">Géneros</span>
+                                <div class="form-check form-check-inline" th:each="g : ${generos}">
+                                    <input class="form-check-input" type="checkbox" th:field="*{idGeneros}" th:value="${g.id}">
+                                    <label class="form-check-label" th:for="${#ids.prev('idGeneros')}" th:text="${g.nombre}"></label>
+                                </div>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('idGeneros')}" th:errors="*{idGeneros}"></div>
+                            </div>
+                            <div class="col-12">
+                                <label for="poster" class="form-label">Póster (JPG o PNG, máximo 2 MB, opcional)</label>
+                                <input type="file" class="form-control" id="poster" name="poster" accept="image/jpeg,image/png"
+                                       th:classappend="${errorPoster} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:text="${errorPoster}"></div>
+                                <div class="form-text" th:if="${tienePoster}">La película ya tiene póster; sube otro solo si quieres cambiarlo.</div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-danger mt-4">Guardar</button>
+                        <a th:href="@{/cartelera/peliculas}" class="btn btn-link mt-4">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

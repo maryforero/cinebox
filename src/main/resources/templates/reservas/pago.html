@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Pagar reserva')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4" th:with="r=${reserva}, f=${reserva.funcion}">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <!-- HU-10: pago simulado; no se piden datos de tarjetas (RN-26) -->
+                    <h1 class="h4 mb-1"><i class="bi bi-credit-card"></i> Pagar reserva <span class="text-muted" th:text="${r.codigo}"></span></h1>
+                    <div class="contador my-3" id="contador" th:attr="data-segundos=${r.segundosRestantes}">
+                        <i class="bi bi-hourglass-split"></i> Tus sillas están bloqueadas por <strong id="reloj">10:00</strong>
+                    </div>
+                    <dl class="row small mb-3">
+                        <dt class="col-4 text-muted">Película</dt><dd class="col-8" th:text="${f.pelicula.titulo}"></dd>
+                        <dt class="col-4 text-muted">Función</dt>
+                        <dd class="col-8" th:text="${#temporals.format(f.fecha, 'EEEE d ''de'' MMMM')} + ' · ' + ${#temporals.format(f.horaInicio, 'h:mm a')}"></dd>
+                        <dt class="col-4 text-muted">Sala</dt><dd class="col-8" th:text="${f.sala.nombre}"></dd>
+                        <dt class="col-4 text-muted">Sillas</dt><dd class="col-8" th:text="${r.sillasTexto}"></dd>
+                    </dl>
+                    <p class="total">$ <span th:text="${#numbers.formatDecimal(r.total, 0, 'POINT', 0, 'COMMA')}">0</span></p>
+
+                    <form th:action="@{/reservas/{id}/pago(id=${r.id})}" method="post">
+                        <p class="form-label mb-2">Medio de pago (simulado)</p>
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="radio" name="medio" id="m1" value="TARJETA_PRUEBA" checked>
+                            <label class="form-check-label" for="m1">Tarjeta de prueba</label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="medio" id="m2" value="PSE_PRUEBA">
+                            <label class="form-check-label" for="m2">PSE de prueba</label>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100" id="btnPagar"><i class="bi bi-check2-circle"></i> Pagar ahora</button>
+                    </form>
+                    <form th:action="@{/reservas/{id}/cancelar(id=${r.id})}" method="post" class="mt-2">
+                        <button type="submit" class="btn btn-link w-100">Cancelar reserva y liberar sillas</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+<script>
+    // REQ-09.4: tiempo restante de la reserva pendiente
+    (function () {
+        const caja = document.getElementById('contador');
+        let s = Number(caja.dataset.segundos);
+        const reloj = document.getElementById('reloj');
+        function pintar() {
+            reloj.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+            if (s <= 0) {
+                caja.innerHTML = '<i class="bi bi-x-circle"></i> Tu reserva venció. Vuelve a la cartelera y elige tus sillas de nuevo.';
+                caja.classList.add('vencido');
+                document.getElementById('btnPagar').disabled = true;
+                return;
+            }
+            s--;
+            setTimeout(pintar, 1000);
+        }
+        pintar();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+/* =====================================================================
+   CineBox - Tema "sala de cine": fondo oscuro, luces de marquesina,
+   acento ámbar y tipografía de cartel (Bebas Neue + DM Sans).
+   Sobrescribe las variables de Bootstrap 5.3 sin tocar las plantillas.
+   ===================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap");
+
+:root {
+    --cb-fondo: #0d0e12;
+    --cb-superficie: #16181f;
+    --cb-superficie-2: #1e2029;
+    --cb-borde: #2c2f3b;
+    --cb-texto: #ecebe6;
+    --cb-texto-suave: #9a9caa;
+    --cb-ambar: #ffb627;
+    --cb-ambar-oscuro: #e09400;
+    --cb-carmesi: #e5383b;
+
+    --bs-body-bg: var(--cb-fondo);
+    --bs-body-color: var(--cb-texto);
+    --bs-body-font-family: "DM Sans", system-ui, sans-serif;
+    --bs-border-color: var(--cb-borde);
+    --bs-secondary-color: var(--cb-texto-suave);
+    --bs-tertiary-bg: var(--cb-superficie-2);
+    --bs-emphasis-color: #fff;
+    --bs-heading-color: #fff;
+    --bs-link-color: var(--cb-ambar);
+    --bs-link-color-rgb: 255, 182, 39;
+    --bs-link-hover-color: #ffd166;
+    --bs-link-hover-color-rgb: 255, 209, 102;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(229, 56, 59, .18), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(255, 182, 39, .07), transparent 70%),
+        var(--cb-fondo);
+    background-attachment: fixed;
+}
+
+main { flex: 1; }
+
+h1, h2, .h1, .h2, .h3, .h4, .display-6, .navbar-brand {
+    font-family: "Bebas Neue", "DM Sans", sans-serif;
+    letter-spacing: .06em;
+    font-weight: 400;
+}
+h1, .h3 { font-size: 2.2rem; }
+.h4 { font-size: 1.8rem; }
+.h5, .h6 { font-family: "DM Sans", sans-serif; font-weight: 700; }
+
+.text-muted { color: var(--cb-texto-suave) !important; }
+
+/* ---------- Barra de navegación con luces de marquesina ---------- */
+.navbar-cine {
+    background: rgba(13, 14, 18, .92);
+    backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    border-bottom: 3px dotted var(--cb-ambar);
+    box-shadow: 0 6px 24px rgba(255, 182, 39, .12);
+}
+.navbar-cine .navbar-brand { font-size: 1.9rem; color: var(--cb-ambar); }
+.navbar-cine .navbar-brand i { color: var(--cb-carmesi); }
+.navbar-cine .nav-link {
+    color: var(--cb-texto-suave);
+    font-weight: 500;
+    border-radius: 2rem;
+    padding-inline: .9rem !important;
+}
+.navbar-cine .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .06); }
+
+/* ---------- Botones ---------- */
+.btn { border-radius: 2rem; font-weight: 600; padding-inline: 1.2rem; }
+.btn-sm { padding-inline: .8rem; }
+.btn-danger, .btn-warning {
+    --bs-btn-bg: var(--cb-ambar);
+    --bs-btn-border-color: var(--cb-ambar);
+    --bs-btn-color: #16120a;
+    --bs-btn-hover-bg: #ffc94d;
+    --bs-btn-hover-border-color: #ffc94d;
+    --bs-btn-hover-color: #16120a;
+    --bs-btn-active-bg: var(--cb-ambar-oscuro);
+    --bs-btn-active-color: #16120a;
+    box-shadow: 0 0 18px rgba(255, 182, 39, .25);
+}
+.btn-outline-light { --bs-btn-hover-color: #111; }
+.btn-outline-secondary { --bs-btn-color: var(--cb-texto); --bs-btn-border-color: var(--cb-borde); --bs-btn-hover-bg: var(--cb-superficie-2); --bs-btn-hover-border-color: var(--cb-ambar); }
+.btn-outline-primary { --bs-btn-color: var(--cb-ambar); --bs-btn-border-color: var(--cb-ambar); --bs-btn-hover-bg: var(--cb-ambar); --bs-btn-hover-border-color: var(--cb-ambar); --bs-btn-hover-color: #111; }
+.btn-outline-danger { --bs-btn-color: #ff6b6e; --bs-btn-border-color: #ff6b6e; --bs-btn-hover-bg: var(--cb-carmesi); --bs-btn-hover-border-color: var(--cb-carmesi); }
+.btn-outline-success { --bs-btn-color: #4ade80; --bs-btn-border-color: #4ade80; --bs-btn-hover-bg: #16a34a; --bs-btn-hover-border-color: #16a34a; }
+.btn-link { color: var(--cb-texto-suave); }
+
+/* ---------- Tarjetas, tablas y formularios en modo oscuro ---------- */
+.card {
+    --bs-card-bg: var(--cb-superficie);
+    --bs-card-border-color: var(--cb-borde);
+    --bs-card-color: var(--cb-texto);
+    --bs-card-cap-bg: var(--cb-superficie-2);
+    border-radius: 1.1rem;
+    overflow: hidden;
+}
+.card.shadow-sm { box-shadow: 0 10px 30px rgba(0, 0, 0, .45) !important; }
+.bg-white { background-color: var(--cb-superficie) !important; }
+.card-footer { border-top-color: var(--cb-borde); }
+
+.table {
+    --bs-table-bg: var(--cb-superficie);
+    --bs-table-color: var(--cb-texto);
+    --bs-table-border-color: var(--cb-borde);
+    --bs-table-striped-bg: var(--cb-superficie-2);
+    --bs-table-striped-color: var(--cb-texto);
+    --bs-table-hover-bg: rgba(255, 182, 39, .06);
+    --bs-table-hover-color: #fff;
+    border-radius: 1rem;
+    overflow: hidden;
+}
+.table-light, .table > thead {
+    --bs-table-bg: var(--cb-superficie-2);
+    --bs-table-color: var(--cb-ambar);
+    text-transform: uppercase;
+    font-size: .78rem;
+    letter-spacing: .08em;
+}
+
+.form-control, .form-select {
+    background-color: var(--cb-superficie-2);
+    border-color: var(--cb-borde);
+    color: var(--cb-texto);
+    border-radius: .7rem;
+}
+.form-control:focus, .form-select:focus {
+    background-color: var(--cb-superficie-2);
+    color: #fff;
+    border-color: var(--cb-ambar);
+    box-shadow: 0 0 0 .2rem rgba(255, 182, 39, .2);
+}
+.form-control::placeholder { color: #5f6270; }
+.form-control::file-selector-button { background: var(--cb-superficie); color: var(--cb-texto); }
+.form-select { --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffb627' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+.form-label, .form-check-label { color: var(--cb-texto-suave); font-weight: 500; }
+.form-text { color: #6f7280; }
+.form-check-input { background-color: var(--cb-superficie-2); border-color: #4a4e5e; }
+.form-check-input:checked { background-color: var(--cb-ambar); border-color: var(--cb-ambar); }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.8); }
+
+.alert { border-radius: .9rem; border: 0; }
+.alert-success { background: rgba(34, 197, 94, .15); color: #86efac; }
+.alert-danger { background: rgba(229, 56, 59, .15); color: #fca5a5; }
+.alert-info { background: rgba(255, 182, 39, .12); color: #ffd98a; }
+.btn-close { filter: invert(1) grayscale(1); }
+
+.badge { border-radius: 2rem; font-weight: 600; letter-spacing: .03em; }
+.text-bg-danger { background: var(--cb-carmesi) !important; }
+.text-bg-dark { background: #000 !important; border: 1px solid var(--cb-ambar); color: var(--cb-ambar) !important; }
+.text-bg-light { background: var(--cb-superficie-2) !important; color: var(--cb-texto) !important; }
+.text-bg-warning { background: var(--cb-ambar) !important; color: #111 !important; }
+.text-danger { color: var(--cb-ambar) !important; }
+
+.pagination { --bs-pagination-bg: var(--cb-superficie); --bs-pagination-color: var(--cb-texto); --bs-pagination-border-color: var(--cb-borde);
+              --bs-pagination-active-bg: var(--cb-ambar); --bs-pagination-active-border-color: var(--cb-ambar); --bs-pagination-active-color: #111;
+              --bs-pagination-hover-bg: var(--cb-superficie-2); --bs-pagination-hover-color: #fff; }
+
+/* ---------- Portada ---------- */
+.hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    color: #fff;
+    background:
+        linear-gradient(100deg, rgba(13, 14, 18, .96) 30%, rgba(13, 14, 18, .55)),
+        repeating-linear-gradient(90deg, #1b1d26 0 60px, #22242f 60px 62px);
+    border: 1px solid var(--cb-borde);
+}
+.hero::before, .hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 10px;
+    background: radial-gradient(circle, var(--cb-ambar) 2.5px, transparent 3px) 0 0 / 22px 10px repeat-x;
+    opacity: .85;
+}
+.hero::before { top: 8px; }
+.hero::after { bottom: 8px; }
+.hero h1 { font-size: 3.6rem; color: var(--cb-ambar); line-height: 1; }
+.hero .lead { color: var(--cb-texto-suave); }
+
+/* ---------- Pósters de la cartelera ---------- */
+.poster {
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    width: 100%;
+    background: linear-gradient(160deg, #23263a, #3d1418);
+    color: #ffffff55;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    transition: transform .35s ease;
+}
+.row .card:has(.poster) {
+    transition: transform .25s ease, box-shadow .25s ease;
+    border: 0;
+}
+.row .card:has(.poster):hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(255, 182, 39, .18) !important;
+}
+.row .card:has(.poster):hover .poster { transform: scale(1.04); }
+.card-title { font-family: "Bebas Neue", sans-serif; font-size: 1.35rem !important; letter-spacing: .05em; font-weight: 400; }
+
+/* ---------- Panel por rol ---------- */
+.tarjeta-modulo { transition: transform .2s ease, border-color .2s ease; border-left: 4px solid var(--cb-ambar) !important; }
+.tarjeta-modulo:hover { transform: translateY(-4px); border-color: var(--cb-ambar) !important; }
+.tarjeta-modulo h2 { color: #fff; }
+.tarjeta-modulo .text-danger { color: var(--cb-ambar) !important; }
+.tarjeta-modulo.deshabilitada { opacity: .45; border-left-color: var(--cb-borde) !important; }
+
+/* ---------- Mapa de sillas (HU-06) ---------- */
+.pantalla {
+    height: 26px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .15));
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    text-align: center;
+    font-size: .75rem;
+    letter-spacing: .5rem;
+    color: #111;
+    font-weight: 700;
+    margin: 0 8% 2rem;
+    box-shadow: 0 18px 40px rgba(255, 255, 255, .18);
+}
+
+.mapa { overflow-x: auto; }
+.mapa-fila { display: flex; align-items: center; gap: .35rem; margin-bottom: .35rem; justify-content: center; }
+.mapa-letra { width: 1.5rem; text-align: center; font-weight: 700; color: var(--cb-ambar); font-family: "Bebas Neue", sans-serif; font-size: 1.1rem; }
+
+.silla {
+    width: 2rem;
+    height: 2rem;
+    border-radius: .6rem .6rem .25rem .25rem;
+    font-size: .65rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex: 0 0 auto;
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .3);
+    transition: transform .15s;
+}
+.silla:hover { transform: scale(1.15); }
+
+.silla-general { background: #2a9d8f; }
+.silla-preferencial { background: #c0398b; }
+
+.leyenda { color: var(--cb-texto-suave); }
+.leyenda .silla { width: 1.2rem; height: 1.2rem; display: inline-block; vertical-align: middle; }
+
+/* ---------- Pie ---------- */
+.pie { color: #5f6270; border-top: 1px solid var(--cb-borde); letter-spacing: .08em; }
+
+/* ---------- Acceso rápido por rol en /login (demostración) ---------- */
+.btn-rol {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .3rem;
+    padding: .8rem .3rem;
+    background: var(--cb-superficie);
+    color: var(--cb-texto);
+    border: 1px solid var(--cb-borde);
+    border-radius: 1rem;
+    font-size: .8rem;
+    font-weight: 600;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.btn-rol i { font-size: 1.5rem; color: var(--cb-ambar); }
+.btn-rol:hover:not(:disabled) {
+    transform: translateY(-3px);
+    border-color: var(--cb-ambar);
+    box-shadow: 0 8px 20px rgba(255, 182, 39, .18);
+}
+.btn-rol:disabled { opacity: .5; }
+.btn-rol.cargando { opacity: 1; border-color: var(--cb-ambar); }
+
+/* =====================================================================
+   Sprint 2: cartelera por fecha, mapa seleccionable, pago y boletas
+   ===================================================================== */
+
+/* ---------- Días de la cartelera (HU-08) ---------- */
+.dias { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .25rem; }
+.dia {
+    display: flex; flex-direction: column; align-items: center; min-width: 4.2rem;
+    padding: .5rem .6rem; border-radius: 1rem; text-decoration: none;
+    background: var(--cb-superficie); border: 1px solid var(--cb-borde); color: var(--cb-texto-suave);
+    transition: border-color .15s, transform .15s;
+}
+.dia:hover { border-color: var(--cb-ambar); color: #fff; transform: translateY(-2px); }
+.dia.activo { background: var(--cb-ambar); border-color: var(--cb-ambar); color: #16120a; }
+.dia-semana { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.dia-numero { font-family: "Bebas Neue", sans-serif; font-size: 1.8rem; line-height: 1; }
+.dia-mes { font-size: .7rem; text-transform: uppercase; }
+
+.pelicula-cartelera .poster { border-radius: 0; font-size: 2rem; }
+.funcion {
+    display: flex; flex-direction: column; align-items: center; min-width: 6.4rem;
+    padding: .45rem .7rem; border-radius: .8rem; text-decoration: none; line-height: 1.25;
+    background: var(--cb-superficie-2); border: 1px solid var(--cb-borde); color: var(--cb-texto);
+    transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+a.funcion:hover { border-color: var(--cb-ambar); color: #fff; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(255, 182, 39, .18); }
+.funcion strong { color: var(--cb-ambar); font-size: .95rem; }
+.funcion small { font-size: .7rem; color: var(--cb-texto-suave); }
+.funcion .libres { color: #4ade80; }
+.funcion.agotada { opacity: .55; }
+.funcion.agotada .libres { color: #ff6b6e; font-weight: 700; }
+.funcion.inactiva { opacity: .8; }
+
+/* ---------- Mapa seleccionable (HU-09 / HU-12) ---------- */
+.mapa label.silla { cursor: pointer; margin: 0; user-select: none; }
+.silla-ocupada { background: #3a3d4a; color: #6b6f80; box-shadow: none; }
+.mapa label.silla-ocupada { cursor: not-allowed; }
+.mapa label.silla-ocupada:hover { transform: none; }
+.silla-elegida, .btn-check:checked + label.silla {
+    background: var(--cb-ambar); color: #16120a;
+    box-shadow: 0 0 14px rgba(255, 182, 39, .6), inset 0 -4px 0 rgba(0, 0, 0, .2);
+}
+.btn-check:focus-visible + label.silla { outline: 2px solid #fff; outline-offset: 2px; }
+.resumen-compra { position: sticky; top: 90px; }
+.total { font-family: "Bebas Neue", sans-serif; font-size: 2.6rem; color: var(--cb-ambar); line-height: 1; }
+
+/* ---------- Pago (HU-10) ---------- */
+.contador {
+    padding: .7rem 1rem; border-radius: .9rem;
+    background: rgba(255, 182, 39, .12); color: #ffd98a; border: 1px dashed var(--cb-ambar);
+}
+.contador strong { font-family: "Bebas Neue", sans-serif; font-size: 1.4rem; letter-spacing: .05em; }
+.contador.vencido { background: rgba(229, 56, 59, .15); color: #fca5a5; border-color: var(--cb-carmesi); }
+
+/* ---------- Estados de reserva ---------- */
+.badge.estado { background: var(--cb-superficie-2); border: 1px solid var(--cb-borde); color: var(--cb-texto); }
+.reserva-pagada .badge.estado, .badge.estado.reserva-pagada { background: rgba(34, 197, 94, .18); color: #86efac; border-color: #22c55e; }
+.reserva-pendiente .badge.estado, .badge.estado.reserva-pendiente { background: rgba(255, 182, 39, .15); color: var(--cb-ambar); border-color: var(--cb-ambar); }
+.reserva-cancelada .badge.estado, .badge.estado.reserva-cancelada,
+.reserva-vencida .badge.estado, .badge.estado.reserva-vencida { background: rgba(229, 56, 59, .15); color: #fca5a5; border-color: var(--cb-carmesi); }
+.reserva-cancelada, .reserva-vencida { opacity: .65; }
+
+/* ---------- Boleta con QR (HU-10) ---------- */
+.boleta {
+    border-radius: 1.2rem; overflow: hidden; background: var(--cb-superficie);
+    border: 1px solid var(--cb-borde); box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+.boleta-cabecera {
+    display: flex; justify-content: space-between; padding: .6rem 1rem;
+    background: var(--cb-ambar); color: #16120a; font-family: "Bebas Neue", sans-serif; font-size: 1.2rem; letter-spacing: .1em;
+}
+.boleta-cuerpo { padding: 1rem; border-bottom: 2px dashed var(--cb-borde); position: relative; }
+.boleta-cuerpo h2 { font-size: 1.6rem; margin-bottom: .6rem; }
+.boleta-datos { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.boleta-datos small { display: block; font-size: .65rem; text-transform: uppercase; color: var(--cb-texto-suave); letter-spacing: .06em; }
+.boleta-datos strong { font-size: .9rem; }
+.boleta-silla { color: var(--cb-ambar); font-family: "Bebas Neue", sans-serif; font-size: 1.5rem !important; }
+.boleta-qr { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: 1rem; }
+.boleta-qr img { background: #fff; padding: .4rem; border-radius: .6rem; }
+.boleta-qr code { color: var(--cb-texto-suave); font-size: .65rem; }
+
+@media print {
+    .navbar-cine, .pie, .no-imprimir, .alert { display: none !important; }
+    body { background: #fff !important; }
+    .boleta { box-shadow: none; border-color: #999; break-inside: avoid; }
+}
+
+/* Menú: sin cortes de línea cuando un rol tiene varias opciones */
+.navbar-cine .nav-link, .navbar-cine .navbar-text { white-space: nowrap; }
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .navbar-cine .nav-link { padding-inline: .55rem !important; font-size: .9rem; }
+    .navbar-cine .navbar-text { display: none; }
+}
+
+/* =====================================================================
+   Sprint 3: reportes, confitería e ingreso
+   ===================================================================== */
+.kpi { border-top: 3px solid var(--cb-ambar) !important; }
+.kpi small { display: block; color: var(--cb-texto-suave); text-transform: uppercase; font-size: .7rem; letter-spacing: .08em; }
+.kpi strong { display: block; font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: 2rem; color: var(--cb-ambar); line-height: 1.1; }
+.barra-ocupacion { height: 6px; background: var(--cb-superficie-2); border-radius: 3px; overflow: hidden; min-width: 4rem; }
+.barra-ocupacion span { display: block; height: 100%; background: linear-gradient(90deg, var(--cb-ambar), var(--cb-carmesi)); }
+
+.producto-venta .precio { color: var(--cb-ambar); font-weight: 700; }
+.combo .card-title { color: #fff; }
+.venta-nueva { color: #86efac; }
+
+.lector-qr { border-radius: 1rem; overflow: hidden; background: var(--cb-superficie-2); min-height: 0; }
+.lector-qr:not(:empty) { min-height: 240px; }
+.resultado-ingreso {
+    text-align: center; padding: 2.5rem 1.5rem; border-radius: 1.2rem; border: 2px solid;
+}
+.resultado-ingreso > i { font-size: 4rem; }
+.resultado-ingreso h2 { font-size: 2.4rem; margin: .5rem 0; }
+.resultado-ingreso.valido { background: rgba(34, 197, 94, .12); border-color: #22c55e; color: #bbf7d0; }
+.resultado-ingreso.valido > i, .resultado-ingreso.valido h2 { color: #4ade80; }
+.resultado-ingreso.rechazado { background: rgba(229, 56, 59, .12); border-color: var(--cb-carmesi); color: #fecaca; }
+.resultado-ingreso.rechazado > i, .resultado-ingreso.rechazado h2 { color: #ff6b6e; }

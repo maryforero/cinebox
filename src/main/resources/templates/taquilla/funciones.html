@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Vender boletas')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="mb-0"><i class="bi bi-ticket-perforated"></i> Venta en taquilla</h1>
+        <a th:href="@{/taquilla/reservas}" class="btn btn-outline-secondary"><i class="bi bi-upc-scan"></i> Cobrar reserva por código</a>
+    </div>
+    <p class="text-muted">Funciones de hoy y mañana. Se puede vender hasta 10 minutos después de iniciada la función.</p>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white">
+            <thead class="table-light">
+            <tr><th>Fecha</th><th>Hora</th><th>Película</th><th>Sala</th><th>Formato</th><th>Precio base</th><th class="text-end"></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${funciones}">
+                <td th:text="${#temporals.format(f.fecha, 'EEE d MMM')}"></td>
+                <td class="fw-semibold" th:text="${#temporals.format(f.horaInicio, 'h:mm a')}"></td>
+                <td th:text="${f.pelicula.titulo}"></td>
+                <td th:text="${f.sala.nombre}"></td>
+                <td th:text="${f.formato}"></td>
+                <td th:text="'$' + ${#numbers.formatDecimal(f.precioBase, 0, 'POINT', 0, 'COMMA')}"></td>
+                <td class="text-end"><a th:href="@{/taquilla/venta/{id}(id=${f.id})}" class="btn btn-sm btn-danger">Vender</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p th:if="${#lists.isEmpty(funciones)}" class="text-muted">No hay funciones para vender hoy ni mañana.</p>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

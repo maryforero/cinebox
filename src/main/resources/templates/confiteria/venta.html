@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Venta de confitería')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <h1><i class="bi bi-cart"></i> Venta de confitería</h1>
+
+    <!-- HU-15: la venta descuenta el inventario; si algo no alcanza, se rechaza completa -->
+    <form th:action="@{/confiteria/venta}" method="post" id="formVenta">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <h2 class="h5 mt-2">Combos</h2>
+                <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+                    <div class="col" th:each="c : ${combos}">
+                        <div class="card h-100 shadow-sm producto-venta">
+                            <div class="card-body d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <strong th:text="${c.nombre}"></strong>
+                                    <div class="small text-muted" th:text="${c.contenido}"></div>
+                                    <div class="precio" th:text="'$' + ${#numbers.formatDecimal(c.precio, 0, 'POINT', 0, 'COMMA')}"></div>
+                                </div>
+                                <input type="number" class="form-control cantidad" style="width: 4.5rem" min="0" max="50" value="0"
+                                       th:name="'c-' + ${c.id}" th:attr="data-precio=${c.precio},aria-label='Cantidad de ' + ${c.nombre}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h2 class="h5">Productos</h2>
+                <div class="row row-cols-1 row-cols-md-2 g-3">
+                    <div class="col" th:each="p : ${productos}">
+                        <div class="card h-100 shadow-sm producto-venta">
+                            <div class="card-body d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <strong th:text="${p.nombre}"></strong>
+                                    <div class="small" th:classappend="${p.porAgotarse} ? 'text-danger' : 'text-muted'"
+                                         th:text="'Quedan ' + ${p.stock}"></div>
+                                    <div class="precio" th:text="'$' + ${#numbers.formatDecimal(p.precio, 0, 'POINT', 0, 'COMMA')}"></div>
+                                </div>
+                                <input type="number" class="form-control cantidad" style="width: 4.5rem" min="0" max="50" value="0"
+                                       th:name="'p-' + ${p.id}" th:attr="data-precio=${p.precio},aria-label='Cantidad de ' + ${p.nombre}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm resumen-compra">
+                    <div class="card-body">
+                        <h2 class="h5">Total</h2>
+                        <p class="total">$ <span id="totalVenta">0</span></p>
+                        <label class="form-label" for="codigoBoleta">Código de boleta (opcional)</label>
+                        <input type="text" class="form-control mb-1" id="codigoBoleta" name="codigoBoleta" placeholder="Para el reporte por función">
+                        <p class="small text-muted">Asocia la compra a la boleta del cliente.</p>
+                        <button type="submit" class="btn btn-danger w-100" id="btnVender" disabled><i class="bi bi-cash-coin"></i> Registrar venta</button>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mt-4">
+                    <div class="card-body">
+                        <h2 class="h6">Últimas ventas</h2>
+                        <ul class="list-unstyled small mb-0">
+                            <li th:each="v : ${ventas}" class="d-flex justify-content-between border-bottom py-1"
+                                th:classappend="${v.id == ventaNueva} ? 'venta-nueva'">
+                                <span th:text="${#temporals.format(v.fecha, 'dd/MM HH:mm')} + ' · ' + ${#lists.size(v.detalles)} + ' ítem(s)'"></span>
+                                <strong th:text="'$' + ${#numbers.formatDecimal(v.total, 0, 'POINT', 0, 'COMMA')}"></strong>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+<script>
+    (function () {
+        const campos = document.querySelectorAll('#formVenta .cantidad');
+        const total = document.getElementById('totalVenta');
+        const boton = document.getElementById('btnVender');
+        function actualizar() {
+            let suma = 0;
+            campos.forEach(c => suma += Number(c.value || 0) * Number(c.dataset.precio));
+            total.textContent = suma.toLocaleString('es-CO');
+            boton.disabled = suma <= 0;
+        }
+        campos.forEach(c => c.addEventListener('input', actualizar));
+    })();
+</script>
+</body>
+</html>

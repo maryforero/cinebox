@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Programar función')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-4"><i class="bi bi-calendar-plus"></i> Programar función</h1>
+                    <form th:action="@{/cartelera/funciones}" th:object="${form}" method="post" novalidate>
+                        <div th:replace="~{fragmentos/campos :: errorGlobal}"></div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="idPelicula" class="form-label">Película</label>
+                                <select class="form-select" th:field="*{idPelicula}" th:errorclass="is-invalid" required>
+                                    <option value="">Selecciona</option>
+                                    <option th:each="p : ${peliculas}" th:value="${p.id}" th:text="${p.titulo} + ' (' + ${p.duracionMin} + ' min)'"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{idPelicula}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="idSala" class="form-label">Sala</label>
+                                <select class="form-select" th:field="*{idSala}" th:errorclass="is-invalid" required>
+                                    <option value="">Selecciona</option>
+                                    <option th:each="s : ${salas}" th:value="${s.id}" th:text="${s.nombre} + ' · ' + ${s.tipo.nombre} + ' · ' + ${s.capacidad} + ' sillas'"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{idSala}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="formato" class="form-label">Formato</label>
+                                <select class="form-select" th:field="*{formato}" th:errorclass="is-invalid">
+                                    <option value="2D">2D</option>
+                                    <option value="3D">3D</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{formato}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="fecha" class="form-label">Fecha</label>
+                                <input type="date" class="form-control" th:field="*{fecha}" th:errorclass="is-invalid" required>
+                                <div class="invalid-feedback" th:errors="*{fecha}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="horaInicio" class="form-label">Hora de inicio</label>
+                                <input type="time" class="form-control" th:field="*{horaInicio}" th:errorclass="is-invalid" min="10:00" max="22:30" required>
+                                <div class="invalid-feedback" th:errors="*{horaInicio}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="precioBase" class="form-label">Precio base</label>
+                                <input type="number" class="form-control" th:field="*{precioBase}" th:errorclass="is-invalid" min="8000" max="40000" step="500" required>
+                                <div class="invalid-feedback" th:errors="*{precioBase}"></div>
+                            </div>
+                        </div>
+                        <p class="small text-muted mt-3 mb-0">La hora de fin se calcula sola: duración de la película + 20 minutos de limpieza.
+                            Las sillas preferenciales suman $4.000 y la sala VIP $10.000.</p>
+                        <button type="submit" class="btn btn-danger mt-4">Programar</button>
+                        <a th:href="@{/cartelera/funciones}" class="btn btn-link mt-4">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

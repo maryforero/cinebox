@@ -1,0 +1,103 @@
+# API GraphQL de CineBox (HU-17). Un solo punto de entrada: POST /graphql. Consola: /graphiql.
+# Las consultas de cartelera son públicas; misReservas y las mutaciones exigen sesión de Cliente;
+# ocupacionFuncion exige sesión de Gerente. Las reservas hechas por aquí quedan con canal API (RN-46).
+
+type Query {
+    "Películas activas con su clasificación y géneros"
+    peliculas: [Pelicula!]!
+    "Salas del cine con su capacidad"
+    salas: [Sala!]!
+    "Cartelera de un día (AAAA-MM-DD); sin fecha, la de hoy. Solo funciones que no han empezado"
+    cartelera(fecha: String): [PeliculaCartelera!]!
+    "Ficha de una película"
+    pelicula(id: ID!): Pelicula
+    "Mapa de sillas de una función con el estado y el precio de cada silla"
+    sillasDisponibles(funcionId: ID!): MapaFuncion!
+    "Reservas del cliente que tiene la sesión abierta"
+    misReservas: [Reserva!]!
+    "Sillas vendidas, libres y porcentaje de ocupación de una función (Gerente)"
+    ocupacionFuncion(funcionId: ID!): Ocupacion!
+}
+
+type Mutation {
+    "Crea una reserva PENDIENTE que bloquea las sillas 10 minutos (Cliente)"
+    reservarSillas(funcionId: ID!, sillas: [ID!]!): Reserva!
+    "Cancela una reserva propia si faltan más de 2 horas para la función (Cliente)"
+    cancelarReserva(reservaId: ID!): Reserva!
+}
+
+type Pelicula {
+    id: ID!
+    titulo: String!
+    anioEstreno: Int!
+    duracionMin: Int!
+    sinopsis: String!
+    clasificacion: String!
+    generos: [String!]!
+}
+
+type Sala {
+    id: ID!
+    nombre: String!
+    tipo: String!
+    filas: Int!
+    columnas: Int!
+    capacidad: Int!
+    activa: Boolean!
+}
+
+type PeliculaCartelera {
+    pelicula: Pelicula!
+    funciones: [FuncionCartelera!]!
+}
+
+type FuncionCartelera {
+    id: ID!
+    fecha: String!
+    hora: String!
+    sala: String!
+    formato: String!
+    precioBase: Int!
+    sillasLibres: Int!
+    agotada: Boolean!
+}
+
+type MapaFuncion {
+    funcion: FuncionCartelera!
+    pelicula: String!
+    filas: Int!
+    columnas: Int!
+    sillas: [SillaEstado!]!
+}
+
+type SillaEstado {
+    id: ID!
+    etiqueta: String!
+    fila: String!
+    numero: Int!
+    tipo: String!
+    precio: Int!
+    ocupada: Boolean!
+}
+
+type Reserva {
+    id: ID!
+    codigo: String!
+    estado: String!
+    canal: String!
+    total: Int!
+    pelicula: String!
+    fecha: String!
+    hora: String!
+    sala: String!
+    sillas: [String!]!
+    venceEn: String
+}
+
+type Ocupacion {
+    funcionId: ID!
+    capacidad: Int!
+    vendidas: Int!
+    libres: Int!
+    porcentaje: Float!
+}

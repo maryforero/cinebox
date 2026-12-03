@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Funciones')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="mb-0"><i class="bi bi-calendar-event"></i> Funciones programadas</h1>
+        <a th:href="@{/cartelera/funciones/nueva}" class="btn btn-danger"><i class="bi bi-plus-lg"></i> Programar función</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white">
+            <thead class="table-light">
+            <tr><th>Fecha</th><th>Horario</th><th>Película</th><th>Sala</th><th>Formato</th><th>Precio base</th><th>Estado</th><th class="text-end"></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${funciones}">
+                <td th:text="${#temporals.format(f.fecha, 'EEE d MMM')}"></td>
+                <td class="text-nowrap" th:text="${#temporals.format(f.horaInicio, 'h:mm a')} + ' – ' + ${#temporals.format(f.horaFin, 'h:mm a')}"></td>
+                <td class="fw-semibold" th:text="${f.pelicula.titulo}"></td>
+                <td th:text="${f.sala.nombre}"></td>
+                <td th:text="${f.formato}"></td>
+                <td th:text="'$' + ${#numbers.formatDecimal(f.precioBase, 0, 'POINT', 0, 'COMMA')}"></td>
+                <td>
+                    <span th:if="${f.programada}" class="badge text-bg-success">Programada</span>
+                    <span th:unless="${f.programada}" class="badge text-bg-secondary">Cancelada</span>
+                </td>
+                <td class="text-end">
+                    <form th:if="${f.programada}" th:action="@{/cartelera/funciones/{id}/cancelar(id=${f.id})}" method="post"
+                          onsubmit="return confirm('¿Cancelar esta función?')">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-muted">El horario incluye la duración de la película más 20 minutos de limpieza de la sala.</p>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>

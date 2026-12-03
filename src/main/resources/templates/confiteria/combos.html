@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Combos')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="mb-0"><i class="bi bi-collection"></i> Combos</h1>
+        <a th:href="@{/confiteria/productos}" class="btn btn-outline-secondary"><i class="bi bi-box-seam"></i> Productos</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+                <div class="col" th:each="c : ${combos}">
+                    <div class="card h-100 shadow-sm combo">
+                        <div class="card-body">
+                            <h2 class="card-title" th:text="${c.nombre}">Combo</h2>
+                            <p class="small text-muted" th:text="${c.contenido}"></p>
+                            <p class="total mb-1" th:text="'$ ' + ${#numbers.formatDecimal(c.precio, 0, 'POINT', 0, 'COMMA')}"></p>
+                            <p class="small mb-0">
+                                <span class="text-muted text-decoration-line-through" th:text="'$' + ${#numbers.formatDecimal(c.precioSeparado, 0, 'POINT', 0, 'COMMA')}"></span>
+                                <span class="badge text-bg-success ms-1" th:text="'Ahorras $' + ${#numbers.formatDecimal(c.ahorro, 0, 'POINT', 0, 'COMMA')}"></span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RN-38: el precio del combo debe ser menor que la suma de sus productos -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5">Nuevo combo</h2>
+                    <form th:action="@{/confiteria/combos}" method="post" id="formCombo">
+                        <div class="mb-3">
+                            <label class="form-label" for="nombre">Nombre</label>
+                            <input type="text" class="form-control" id="nombre" name="nombre" maxlength="60" required>
+                        </div>
+                        <p class="form-label mb-2">Productos y cantidad</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2" th:each="p : ${productos}">
+                            <label class="small" th:for="'p-' + ${p.id}"
+                                   th:text="${p.nombre} + ' ($' + ${#numbers.formatDecimal(p.precio, 0, 'POINT', 0, 'COMMA')} + ')'"></label>
+                            <input type="number" class="form-control form-control-sm cantidad" style="width: 5rem" min="0" max="10" value="0"
+                                   th:id="'p-' + ${p.id}" th:name="'p-' + ${p.id}" th:attr="data-precio=${p.precio}">
+                        </div>
+                        <p class="small mt-3">Suma por separado: <strong>$ <span id="suma">0</span></strong></p>
+                        <div class="mb-3">
+                            <label class="form-label" for="precio">Precio del combo</label>
+                            <input type="number" class="form-control" id="precio" name="precio" min="1000" step="500" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Crear combo</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+<script>
+    (function () {
+        const campos = document.querySelectorAll('#formCombo .cantidad');
+        const suma = document.getElementById('suma');
+        function actualizar() {
+            let total = 0;
+            campos.forEach(c => total += Number(c.value || 0) * Number(c.dataset.precio));
+            suma.textContent = total.toLocaleString('es-CO');
+        }
+        campos.forEach(c => c.addEventListener('input', actualizar));
+    })();
+</script>
+</body>
+</html>

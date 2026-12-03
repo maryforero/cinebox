@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/base :: head('Mis reservas')}"></head>
+<body>
+<nav th:replace="~{fragmentos/base :: menu}"></nav>
+<main class="container py-4">
+    <div th:replace="~{fragmentos/base :: alertas}"></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="mb-0"><i class="bi bi-ticket"></i> Mis reservas</h1>
+        <a th:href="@{/}" class="btn btn-danger"><i class="bi bi-plus-lg"></i> Nueva reserva</a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="r : ${reservas}" th:with="f=${r.funcion}">
+            <div class="card h-100 shadow-sm reserva" th:classappend="'reserva-' + ${#strings.toLowerCase(r.estado)}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h2 class="card-title mb-1" th:text="${f.pelicula.titulo}">Película</h2>
+                        <span class="badge estado" th:text="${r.estado}">PAGADA</span>
+                    </div>
+                    <p class="small text-muted mb-2">
+                        <span th:text="${#temporals.format(f.fecha, 'EEE d MMM')} + ' · ' + ${#temporals.format(f.horaInicio, 'h:mm a')}"></span> ·
+                        <span th:text="${f.sala.nombre}"></span>
+                    </p>
+                    <p class="mb-1"><span class="text-muted">Código:</span> <strong th:text="${r.codigo}"></strong></p>
+                    <p class="mb-1"><span class="text-muted">Sillas:</span> <span th:text="${r.sillasTexto}"></span></p>
+                    <p class="mb-3"><span class="text-muted">Total:</span> $<span th:text="${#numbers.formatDecimal(r.total, 0, 'POINT', 0, 'COMMA')}"></span></p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:if="${r.pendiente}" th:href="@{/reservas/{id}/pago(id=${r.id})}" class="btn btn-sm btn-danger">
+                            Pagar (<span th:text="${r.segundosRestantes / 60}"></span> min)</a>
+                        <a th:if="${r.pagada}" th:href="@{/reservas/{id}(id=${r.id})}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-qr-code"></i> Ver boletas</a>
+                        <form th:if="${servicio.sePuedeCancelar(r)}" th:action="@{/reservas/{id}/cancelar(id=${r.id})}" method="post"
+                              onsubmit="return confirm('¿Cancelar esta reserva? Las sillas quedarán libres.')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:if="${#lists.isEmpty(reservas)}" class="text-center text-muted py-5">
+        <i class="bi bi-ticket display-4"></i>
+        <p class="mt-2">Todavía no tienes reservas. Elige una función en la cartelera.</p>
+    </div>
+</main>
+<footer th:replace="~{fragmentos/base :: pie}"></footer>
+</body>
+</html>
